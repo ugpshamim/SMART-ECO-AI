@@ -7,10 +7,11 @@ const inputMessage=document.getElementById('inputMessage');
 const cameraBox=document.getElementById('cameraBox');
 const cameraVideo=document.getElementById('cameraVideo');
 const dropzone=document.getElementById('dropzone');
+
 let selectedFile=null, cameraStream=null, currentResult=null;
 
-// Real FastAPI model endpoint
-const AI_API_URL='http://127.0.0.1:8000/predict'; // Local mode. For online hosting, replace with your Render URL ending /predict.
+// ONLINE RENDER FASTAPI MODEL ENDPOINT
+const AI_API_URL='https://smart-eco-ai-api.onrender.com/predict';
 
 function getWasteStream(label,apiStream=''){
  const wetItems=['coffee_grounds','eggshells','food_waste','tea_bags'];
@@ -38,6 +39,7 @@ function showFile(file){
   inputMessage.textContent='Please choose a valid image file.';
   return;
  }
+
  selectedFile=file;
  const url=URL.createObjectURL(file);
  previewImage.src=url;
@@ -135,6 +137,7 @@ document.getElementById('captureBtn').addEventListener('click',()=>{
   stopCamera();
  },'image/jpeg',.92);
 });
+
 detectBtn.addEventListener('click',async()=>{
  if(!selectedFile)return;
 
