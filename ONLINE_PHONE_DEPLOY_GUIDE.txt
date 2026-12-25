@@ -1,0 +1,67 @@
+SMART ECO AI — PHONE + ONLINE READY PACKAGE
+
+This project includes:
+- Mobile-friendly website (Android/iPhone/PC)
+- Camera capture and image upload
+- 30-class AI model and FastAPI backend
+- Green/Blue sorting guidance, bin choice check and beep
+- PWA manifest/service worker for install-from-browser
+- GitHub Pages frontend and Render-compatible backend configuration
+
+IMPORTANT: GitHub Pages only hosts the frontend. For AI prediction from any place
+with your PC switched off, the FastAPI backend must also be deployed to an online
+server such as Render. This package is deployment-ready, but it is NOT already live.
+
+A) Upload frontend + backend project to GitHub
+1. Download and extract this ZIP.
+2. Upload/extract ALL contents into the ROOT of your existing repository
+   https://github.com/ugpshamim/SMART-ECO-AI
+   Do not upload the ZIP itself or a parent folder.
+3. Confirm these exist in GitHub:
+   main.py, render.yaml, requirements.txt, .python-version, index.html,
+   script.js, style.css, manifest.webmanifest, sw.js, app-icon.svg,
+   model_local/config.json, model_local/metadata.json,
+   model_local/weights_parts/part_01.bin through part_07.bin.
+4. Keep the repository public if using public GitHub Pages.
+
+B) Deploy the AI API on Render
+1. Sign in to Render and create a new Web Service from this GitHub repository,
+   or update the existing SMART ECO AI API service.
+2. Use the repository root as Root Directory (leave it blank).
+3. Runtime: Python 3.11.11. Build: pip install -r requirements.txt
+   Start: uvicorn main:app --host 0.0.0.0 --port $PORT
+   The included render.yaml provides this configuration for Blueprint deployment.
+4. Start deploy and inspect Render logs. Wait for model loading to finish.
+5. Open https://YOUR-RENDER-SERVICE.onrender.com/health
+   It must show status ok and model_loaded true. If the service crashes or says
+   false, do not proceed; check logs. A free hosting instance may have insufficient
+   RAM for TensorFlow/model inference and may sleep when idle. A suitable hosting
+   plan or another model-serving host may be required.
+
+C) Connect the GitHub Pages frontend to the deployed API
+1. In GitHub repository, open script.js and find:
+   const AI_API_URL='http://127.0.0.1:8000/predict';
+2. Replace it with your actual HTTPS API URL, for example:
+   const AI_API_URL='https://YOUR-RENDER-SERVICE.onrender.com/predict';
+   Replace YOUR-RENDER-SERVICE with the real Render service name.
+3. Save/commit the change.
+4. GitHub repository Settings > Pages > Deploy from a branch > main > /(root).
+   Save and wait for GitHub Pages to publish.
+5. Open the Pages URL on phone or PC. Test image upload and camera.
+
+D) Install on phone
+Android Chrome: open the HTTPS Pages URL > browser menu (⋮) > Install app
+or Add to Home screen. If the Install App button appears on the page, use it.
+iPhone: open the URL in Safari > Share > Add to Home Screen.
+Desktop Chrome/Edge: open the HTTPS site > browser install icon/menu > Install.
+Camera requires HTTPS and permission. AI prediction requires internet + live API.
+The installed PWA app shell may cache for reopening, but AI detection is online.
+
+E) Local Windows use remains available
+AI_API_URL is localhost in this package so START_SMART_ECO_AI.bat works locally.
+For online use, change the URL in script.js as described in section C.
+
+Model output is an estimate, not a guarantee. Waste-bin mapping is general and
+local municipal rules, item contamination, and special waste requirements differ.
+The included Render deployment has not been verified on a live server. Check logs
+and /health after deployment. TensorFlow may exceed the memory limit of free hosts.
