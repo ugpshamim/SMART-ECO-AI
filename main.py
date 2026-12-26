@@ -2,10 +2,9 @@
 
 Default /predict uses both existing classifiers:
 - The 30-class legacy model handles common recyclable/organic categories.
-- The 4-class model is treated as a cautious special-waste detector, NOT as the
-  default classifier for every image. A special result is accepted only above
-  a high confidence + top-class margin threshold; otherwise the legacy model
-  handles the image.
+- The 5-class model checks special waste and other_waste.
+- Special classes are accepted only above a high confidence + margin threshold.
+- other_waste is routed to the legacy classifier for a more specific category.
 
 No model weights or training datasets are changed.
 """
@@ -41,7 +40,7 @@ LEGACY_CLASSES = [
     "plastic_trash_bags", "plastic_water_bottles", "shoes", "steel_food_cans",
     "styrofoam_cups", "styrofoam_food_containers", "tea_bags"
 ]
-NEW_CLASSES_EXPECTED = ["battery", "e_waste", "hazardous_special", "sanitary_waste"]
+NEW_CLASSES_EXPECTED = ["battery", "e_waste", "hazardous_special", "other_waste", "sanitary_waste"]
 
 # Conservative gate: 4-class softmax always picks a class, even for unrelated photos.
 # Raise/lower only after testing on real photos of specials AND ordinary items.
@@ -128,11 +127,11 @@ def load_both_models():
                 f"New model output count {new_model.output_shape[-1]} != {len(new_classes)} class names"
             )
         new_load_error = None
-        print("SMART ECO AI SPECIAL 4-CLASS MODEL LOADED:", new_classes)
+        print("SMART ECO AI NEW 5-CLASS MODEL LOADED:", new_classes)
     except Exception as exc:
         new_model = None
         new_load_error = str(exc)
-        print("NEW 4-CLASS MODEL LOAD FAILED:", exc)
+        print("NEW 5-CLASS MODEL LOAD FAILED:", exc)
         traceback.print_exc()
 
 
@@ -221,9 +220,9 @@ async def run_prediction(file: UploadFile, model_choice: str):
     # Explicit testing options remain available.
     if model_choice == "new":
         if new_model is None:
-            raise HTTPException(status_code=503, detail=f"Special model unavailable. {new_load_error or ''}")
+            raise HTTPException(status_code=503, detail=f"New 5-class model unavailable. {new_load_error or ''}")
         chosen = special_result
-        model_used = "new-4-class"
+        model_used = "new-5-class"
     elif model_choice == "legacy":
         if legacy_model is None:
             raise HTTPException(status_code=503, detail=f"Legacy model unavailable. {legacy_load_error or ''}")
@@ -232,9 +231,10 @@ async def run_prediction(file: UploadFile, model_choice: str):
     else:
         # Default cascade: only accept special model output when it passes both
         # a high score and a clear lead. Otherwise use the broad existing model.
+        special_labels = {"battery", "e_waste", "hazardous_special", "sanitary_waste"}
         accepted_special = (
             special_result is not None
-            and special_result["label"] in set(new_classes)
+            and special_result["label"] in special_labels
             and special_result["confidence"] >= SPECIAL_MIN_CONFIDENCE
             and special_result["margin"] >= SPECIAL_MIN_MARGIN
         )
