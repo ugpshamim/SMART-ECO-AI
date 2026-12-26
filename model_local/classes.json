@@ -2,5 +2,6 @@
   "battery",
   "e_waste",
   "hazardous_special",
+  "other_waste",
   "sanitary_waste"
 ]
